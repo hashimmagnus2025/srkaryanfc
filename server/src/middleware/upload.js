@@ -1,11 +1,26 @@
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import multer from 'multer';
 import { config } from '../config.js';
 import { badRequest } from '../utils/ApiError.js';
 
-export const UPLOAD_ROOT = path.resolve(config.UPLOAD_DIR);
+// Use UPLOAD_DIR when it is writable; otherwise (e.g. no persistent disk attached) fall back to a temp folder
+// instead of crashing. Files in the fallback are lost on restart.
+function resolveRoot() {
+  const wanted = path.resolve(config.UPLOAD_DIR);
+  try {
+    fs.mkdirSync(path.join(wanted, 'public'), { recursive: true });
+    fs.mkdirSync(path.join(wanted, 'private'), { recursive: true });
+    return wanted;
+  } catch (e) {
+    const fallback = path.join(os.tmpdir(), 'srk-uploads');
+    console.warn(`[uploads] Cannot write to ${wanted} (${e.code}). Using temporary ${fallback} – uploaded files will NOT survive restarts. Attach a persistent disk or fix UPLOAD_DIR.`);
+    return fallback;
+  }
+}
+export const UPLOAD_ROOT = resolveRoot();
 export const PUBLIC_DIR = path.join(UPLOAD_ROOT, 'public');
 export const PRIVATE_DIR = path.join(UPLOAD_ROOT, 'private');
 for (const d of [PUBLIC_DIR, PRIVATE_DIR]) fs.mkdirSync(d, { recursive: true });
