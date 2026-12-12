@@ -1,5 +1,4 @@
 node_modules/
-.env
 *.log
 server/uploads/
 client/dist/
@@ -8,3 +7,4 @@ coverage/
 server/uploads-test/
 server/backups/
 .claude/
+config.bat

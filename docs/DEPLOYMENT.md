@@ -71,3 +71,8 @@ MONGODB_URI="<atlas uri>" JWT_SECRET="any-32+-chars-placeholder-xxxxxxxxxxxx" SE
 ```
 Free-tier caveat: Render's free web service has no persistent disk, so uploaded receipts/posters/logos disappear on every
 redeploy/restart (the rest of the data is safe in Atlas). Use the `starter` plan with the disk, or leave uploads unused.
+
+### First admin without a computer (Render)
+Set `SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD` (8+ chars, letters + numbers) in the service environment and redeploy.
+On boot the server creates a Super Admin **only if none exists** (it never overwrites accounts). After logging in,
+delete `SEED_ADMIN_PASSWORD` from the environment.
