@@ -1,0 +1,30 @@
+# Render Blueprint: one web service = API + built React app (single origin, so login cookies just work)
+services:
+  - type: web
+    name: srk-aryan-fc
+    runtime: node
+    plan: starter            # a persistent disk needs a paid plan; see docs/DEPLOYMENT.md for the free-tier caveat
+    buildCommand: cd client && npm ci --include=dev && npm run build && cd ../server && npm ci --omit=dev
+    startCommand: cd server && npm start
+    healthCheckPath: /api/health
+    disk:
+      name: uploads
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      - key: MONGODB_URI
+        sync: false            # paste your Atlas connection string in the Render dashboard
+      - key: JWT_SECRET
+        generateValue: true    # Render creates a strong random secret
+      - key: CLIENT_URL
+        sync: false            # your Render URL, e.g. https://srk-aryan-fc.onrender.com
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: TRUST_PROXY
+        value: "true"
+      - key: UPLOAD_DIR
+        value: /var/data/uploads

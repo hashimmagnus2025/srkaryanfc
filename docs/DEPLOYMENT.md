@@ -60,3 +60,14 @@ every message is logged (sent / failed / skipped) in the Notifications collectio
 - [ ] MongoDB is not exposed publicly (bind to localhost/VPC or Atlas IP allow-list)
 - [ ] Backups scheduled and a restore has been tested
 - [ ] Logo placed at `client/public/brand/logo.png` **before** `npm run build`
+
+## Render (one service for frontend + backend)
+`render.yaml` in the repo root defines it. Steps: MongoDB Atlas (user + password, Network Access → allow `0.0.0.0/0`
+because Render has no fixed IPs) → Render "New → Blueprint" → pick this repo → fill `MONGODB_URI` and `CLIENT_URL`.
+Then create the first admin **from your own computer** (works on every plan):
+```bash
+cd server && npm ci
+MONGODB_URI="<atlas uri>" JWT_SECRET="any-32+-chars-placeholder-xxxxxxxxxxxx" SEED_ADMIN_EMAIL="you@example.com" SEED_ADMIN_PASSWORD="Strong#Pass1" npm run seed:admin
+```
+Free-tier caveat: Render's free web service has no persistent disk, so uploaded receipts/posters/logos disappear on every
+redeploy/restart (the rest of the data is safe in Atlas). Use the `starter` plan with the disk, or leave uploads unused.
