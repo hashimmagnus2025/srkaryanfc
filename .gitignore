@@ -1,0 +1,10 @@
+node_modules/
+.env
+*.log
+server/uploads/
+client/dist/
+coverage/
+.DS_Store
+server/uploads-test/
+server/backups/
+.claude/
