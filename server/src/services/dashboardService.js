@@ -37,7 +37,7 @@ export async function buildDashboard({ match, isSuper, showFinance, days = 30 })
     showFinance ? Expense.aggregate([{ $match: match }, { $group: { _id: '$category', amount: { $sum: '$totalAmount' } } }, { $sort: { amount: -1 } }]) : [],
     Booking.find(match).sort({ createdAt: -1 }).limit(8).select('bookingCode fullName packageName totalAmount status paymentStatus createdAt eventId branchId'),
     showFinance ? Payment.find({ ...match, voided: false }).sort({ paymentDate: -1, _id: -1 }).limit(8) : [],
-    Event.find({ ...(match.branchId ? { branchId: match.branchId } : {}), status: { $in: ['draft', 'open', 'closed'] }, date: { $gte: new Date(Date.now() - 86400000) } }).sort({ date: 1 }).limit(5),
+    Event.find({ ...(match.branchId ? { branchId: match.branchId } : {}), status: { $in: ['draft', 'open', 'closed'] }, date: { $gte: new Date(Date.now() - 86400000) } }).sort({ date: 1 }).limit(5).populate('branchId', 'name'),
   ]);
 
   const t = fin.get('all') ?? fin.values().next().value;
